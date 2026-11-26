@@ -1,0 +1,243 @@
+.bos-inspection-page {
+    --bos-ink: #152b3a;
+    --bos-muted: #627787;
+    --bos-line: #dce6eb;
+    --bos-panel: #fff;
+    --bos-teal: #087e83;
+    --bos-navy: #143247;
+    max-width: 1400px;
+    color: var(--bos-ink);
+    padding-bottom: 40px;
+}
+
+.bos-inspection-page * { box-sizing: border-box; }
+.bos-inspection-page a { color: #126e83; }
+.bos-inspection-page a:hover { color: #0c5265; }
+
+.bos-inspection-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 28px;
+    margin: 22px 0 20px;
+    padding: 30px 34px;
+    border: 1px solid #d4e3e8;
+    border-radius: 18px;
+    background: linear-gradient(115deg, #f5fbfa 0%, #f2f6fb 64%, #eaf3f6 100%);
+}
+
+.bos-inspection-eyebrow {
+    margin: 0 0 8px;
+    color: var(--bos-teal);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.bos-inspection-hero h1 {
+    margin: 0;
+    color: var(--bos-navy);
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 650;
+    letter-spacing: -.025em;
+    line-height: 1.2;
+}
+
+.bos-inspection-intro { margin: 9px 0 0; color: var(--bos-muted); font-size: 14px; }
+.bos-inspection-trash-link.button { flex: 0 0 auto; min-height: 38px; padding: 7px 14px; border-color: #c4d4dc; border-radius: 8px; color: var(--bos-navy); }
+.bos-inspection-back { margin: 0 0 14px; }
+
+.bos-inspection-guide {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin: 0 0 18px;
+    padding: 18px 20px;
+    border: 1px solid #d9e7eb;
+    border-radius: 12px;
+    background: #f8fbfc;
+}
+
+.bos-guide-icon {
+    display: grid;
+    flex: 0 0 26px;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #d9f0ed;
+    color: #087e83;
+    font-family: Georgia, serif;
+    font-weight: 700;
+}
+
+.bos-inspection-guide h2 { margin: 1px 0 4px; color: var(--bos-navy); font-size: 14px; }
+.bos-inspection-guide p { max-width: 1000px; margin: 0; color: #4d6371; line-height: 1.65; }
+.bos-inspection-guide strong { color: #17384c; }
+
+.bos-inspection-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.bos-metric { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 78px; padding: 16px 19px; border: 1px solid var(--bos-line); border-radius: 12px; background: #fff; box-shadow: 0 3px 10px rgba(22, 49, 66, .035); }
+.bos-metric span { color: var(--bos-muted); font-size: 13px; }
+.bos-metric strong { color: var(--bos-navy); font-size: 26px; font-weight: 650; letter-spacing: -.04em; }
+
+.bos-inspection-filters { margin: 0 0 20px; padding: 19px 20px 16px; border: 1px solid var(--bos-line); border-radius: 12px; background: var(--bos-panel); box-shadow: 0 3px 10px rgba(22, 49, 66, .035); }
+.bos-filter-grid { display: grid; grid-template-columns: repeat(6, minmax(135px, 1fr)); align-items: end; gap: 12px; margin-bottom: 15px; }
+.bos-inspection-search { grid-column: span 2; }
+.bos-inspection-filters label { display: flex; flex-direction: column; gap: 6px; color: #465e6d; font-size: 12px; font-weight: 600; }
+.bos-inspection-filters input:not([type="checkbox"]), .bos-inspection-filters select { width: 100%; min-height: 38px; max-width: none; border: 1px solid #cddbe2; border-radius: 7px; color: #203849; background-color: #fff; }
+.bos-inspection-filters .bos-attention-filter { display: flex; flex-direction: row; align-items: center; min-height: 38px; padding: 0 3px; }
+.bos-inspection-filters .bos-attention-filter input { margin: 0; }
+@media (max-width: 1120px) { .bos-inspection-search { grid-column: span 1; } }
+.bos-inspection-filters .button { min-height: 37px; padding: 5px 14px; border-radius: 7px; background: var(--bos-teal); border-color: var(--bos-teal); }
+.bos-inspection-filters .button:hover { background: #06676c; border-color: #06676c; }
+.bos-reset-filters { margin-left: 12px; text-decoration: none; }
+.bos-inspection-date-presets { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: -7px 0 15px; padding: 10px 13px; border: 1px solid #e1eaee; border-radius: 9px; background: #f8fbfc; }
+.bos-inspection-date-presets > span { margin-right: 3px; color: #647c89; font-size: 11px; font-weight: 650; }
+.bos-inspection-date-presets .button { min-height: 30px; padding: 3px 10px; border-color: #d8e4e9; border-radius: 999px; color: #405b69; background: #fff; font-size: 11px; line-height: 1.5; }
+.bos-inspection-date-presets .button:hover, .bos-inspection-date-presets .button.is-active { border-color: #9bc8c7; color: #075f65; background: #eaf7f5; }
+
+.bos-inspection-list { display: grid; gap: 16px; }
+.bos-inspection-card { scroll-margin-top: 42px; overflow: hidden; padding: 21px 23px 18px; border: 1px solid var(--bos-line); border-radius: 14px; background: var(--bos-panel); box-shadow: 0 4px 14px rgba(22, 49, 66, .045); transition: border-color .18s ease, box-shadow .18s ease; }
+.bos-inspection-card.is-focused { border-color: #56aeb0; box-shadow: 0 0 0 3px rgba(8, 126, 131, .12), 0 7px 19px rgba(22, 49, 66, .07); }
+.bos-inspection-card.is-deleted { background: #fbfcfd; }
+.bos-inspection-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
+.bos-inspection-id { margin: 0 0 5px; color: #718694; font-size: 10px; font-weight: 700; letter-spacing: .1em; }
+.bos-inspection-title-group h2 { margin: 0; color: var(--bos-navy); font-size: 19px; font-weight: 650; line-height: 1.3; }
+.bos-inspection-title-group h2 a { color: inherit; text-decoration: none; }
+.bos-inspection-title-group h2 a:hover { color: var(--bos-teal); }
+.bos-inspection-property { margin: 4px 0 0; color: var(--bos-muted); font-size: 13px; }
+.bos-inspection-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.bos-status-badge, .bos-access-badge { display: inline-flex; align-items: center; min-height: 25px; padding: 3px 9px; border: 1px solid transparent; border-radius: 999px; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.status-requested { color: #7b5607; background: #fff7df; border-color: #f2e2a9; }
+.status-scheduled { color: #17577c; background: #e9f5fc; border-color: #cbe4f1; }
+.status-confirmed { color: #087148; background: #e6f6ef; border-color: #c4e7d5; }
+.status-completed { color: #4e6170; background: #edf1f4; border-color: #dce4e9; }
+.status-no_show { color: #8a4b13; background: #fff0e3; border-color: #f2d7bc; }
+.status-cancelled { color: #874046; background: #fbebed; border-color: #f0d2d7; }
+.access-pending { color: #775707; background: #fff8e8; border-color: #efe1b7; }
+.access-confirmed { color: #176445; background: #eaf6ef; border-color: #d0e9da; }
+.access-unavailable { color: #8a4242; background: #faeeee; border-color: #efd3d3; }
+
+.bos-inspection-key-facts { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; margin-top: 18px; padding: 15px 16px; border: 1px solid #e5ecef; border-radius: 10px; background: #f8fafb; }
+.bos-inspection-key-facts > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bos-inspection-key-facts .dashicons { color: #54818c; font-size: 18px; }
+.bos-inspection-key-facts > div > span:last-child { display: grid; gap: 3px; min-width: 0; }
+.bos-inspection-key-facts strong { overflow: hidden; color: #294252; font-size: 12px; font-weight: 600; text-overflow: ellipsis; }
+.bos-inspection-key-facts small { color: #738794; font-size: 11px; }
+.bos-prospect-contact { margin: 14px 0 0; color: #5c7180; font-size: 12px; }
+.bos-prospect-contact strong { margin-right: 8px; color: #344e5e; }
+.bos-prospect-contact a { text-decoration: none; }
+.bos-attention-note { display: flex; align-items: center; gap: 7px; margin: 14px 0 0; padding: 9px 11px; border-radius: 7px; background: #fff7e6; color: #785a1c; font-size: 12px; }
+.bos-attention-note .dashicons { color: #bd8525; font-size: 17px; }
+.bos-inspection-outcome { margin-top: 14px; padding: 12px 14px; border-left: 3px solid #72aeb0; border-radius: 0 7px 7px 0; background: #f2f8f7; }
+.bos-inspection-outcome strong { color: #31545d; font-size: 12px; }
+.bos-inspection-outcome p { margin: 4px 0 0; color: #506976; font-size: 12px; }
+.bos-prospect-reschedule-request { border-left-color: #d49a46; background: #fff9ed; }
+.bos-prospect-reschedule-request strong { color: #795922; }
+.bos-prospect-reschedule-request p { color: #705f42; }
+.bos-inspection-follow-up { border-left-color: #77a7ba; }
+.bos-inspection-follow-up.is-due { border-left-color: #cc8a36; background: #fff8ef; }
+.bos-follow-up-complete-label { color: #18815f; font-weight: 650; }
+.bos-inspection-follow-up-done { margin: 0; }
+.bos-inspection-follow-up-done .button { min-height: 34px; padding: 5px 12px; border-radius: 7px; background: var(--bos-teal); border-color: var(--bos-teal); }
+
+.bos-inspection-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #eaf0f2; }
+.bos-inspection-edit { flex: 1 1 100%; }
+.bos-inspection-edit > summary { display: inline-block; color: #116c78; cursor: pointer; font-size: 12px; font-weight: 600; list-style-position: inside; }
+.bos-inspection-edit[open] > summary { margin-bottom: 7px; }
+.bos-inspection-delete-form { margin: 0 0 0 auto; }
+.bos-inspection-delete-form .button-link-delete { font-size: 12px; text-decoration: none; }
+.bos-deleted-date { color: var(--bos-muted); font-size: 12px; }
+.bos-inspection-card > details { margin-top: 15px; padding-top: 12px; border-top: 1px solid #eaf0f2; }
+.bos-inspection-card > details > summary { color: #5d7482; cursor: pointer; font-size: 11px; font-weight: 600; }
+.bos-inspection-card > details ul { margin: 9px 0 0; padding-left: 18px; color: #617583; font-size: 11px; line-height: 1.7; }
+
+.bos-inspection-edit .sk-inspection-form { display: block; margin-top: 12px; padding: 16px; border: 1px solid #e1e9ed; border-radius: 9px; background: #fbfcfd; }
+.bos-inspection-edit .sk-inspection-form p { display: flex; flex-wrap: wrap; align-items: end; gap: 13px; margin: 0 0 13px; }
+.bos-inspection-edit .sk-inspection-form label { display: flex; flex: 1 1 190px; flex-direction: column; gap: 5px; color: #435b69; font-size: 11px; font-weight: 600; }
+.bos-inspection-edit .sk-inspection-form label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; }
+.bos-inspection-edit .sk-inspection-form input:not([type="hidden"]):not([type="checkbox"]), .bos-inspection-edit .sk-inspection-form select, .bos-inspection-edit .sk-inspection-form textarea { width: 100%; max-width: none; min-height: 36px; border: 1px solid #cddbe2; border-radius: 6px; background: #fff; }
+.bos-inspection-edit .sk-inspection-form textarea { min-height: 70px; }
+.bos-inspection-edit .sk-inspection-form button.button-primary { min-height: 36px; padding: 5px 13px; border-radius: 6px; background: var(--bos-teal); border-color: var(--bos-teal); }
+.bos-inspection-edit .sk-inspection-form .description { flex: 1 1 100%; color: #718491; }
+
+.bos-inspection-empty { padding: 54px 22px; border: 1px dashed #cbd9df; border-radius: 14px; background: #fafcfd; text-align: center; }
+.bos-inspection-empty .dashicons { width: 36px; height: 36px; color: #7fa1ad; font-size: 34px; }
+.bos-inspection-empty h2 { margin: 12px 0 5px; color: var(--bos-navy); font-size: 18px; }
+.bos-inspection-empty p { margin: 0; color: var(--bos-muted); }
+
+.bos-inspection-view-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: -5px 0 17px; }
+.bos-inspection-view-switch .button { min-height: 36px; padding: 6px 13px; border-color: #d5e1e6; border-radius: 7px; color: #375263; background: #fff; }
+.bos-inspection-view-switch .button.is-active { border-color: #087e83; color: #fff; background: #087e83; }
+.bos-inspection-view-switch .bos-calendar-export { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; border-color: #b8dcda; color: #12676a; background: #f2fbfa; }
+.bos-inspection-view-switch .bos-calendar-export .dashicons { width: 16px; height: 16px; font-size: 16px; }
+.bos-inspection-view-switch .button:focus-visible, .bos-calendar-nav .button:focus-visible, .bos-calendar-event:focus-visible { outline: 3px solid #85c8c5; outline-offset: 2px; }
+
+.bos-calendar-panel { overflow: hidden; border: 1px solid var(--bos-line); border-radius: 14px; background: #fff; box-shadow: 0 4px 14px rgba(22, 49, 66, .045); }
+.bos-calendar-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 19px 21px; border-bottom: 1px solid #e6eef1; }
+.bos-calendar-header .bos-inspection-eyebrow { margin-bottom: 5px; }
+.bos-calendar-header h2 { margin: 0; color: var(--bos-navy); font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
+.bos-calendar-note { margin: 5px 0 0; color: #687e8a; font-size: 11px; }
+.bos-calendar-nav { display: flex; flex-wrap: wrap; gap: 7px; }
+.bos-calendar-nav .button { display: inline-flex; align-items: center; gap: 5px; min-height: 35px; padding: 5px 11px; border-color: #d5e1e6; border-radius: 7px; color: #355263; background: #fff; }
+.bos-calendar-nav .button:hover { border-color: #8db8bc; color: #0c6570; }
+.bos-calendar-empty { margin: 0; padding: 12px 20px; color: #667d89; font-size: 12px; background: #f8fbfc; }
+.bos-calendar-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
+.bos-calendar-scroll:focus-visible { outline: 3px solid #85c8c5; outline-offset: -3px; }
+.bos-inspection-calendar { width: 100%; min-width: 840px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.bos-inspection-calendar th { height: 38px; padding: 8px 10px; border-right: 1px solid #e8eef1; border-bottom: 1px solid #e2eaee; color: #607784; background: #f7fafb; font-size: 11px; font-weight: 650; text-align: left; }
+.bos-inspection-calendar th:last-child { border-right: 0; }
+.bos-inspection-calendar td { height: 132px; padding: 7px; vertical-align: top; border-right: 1px solid #e8eef1; border-bottom: 1px solid #e8eef1; background: #fff; }
+.bos-inspection-calendar tr:last-child td { border-bottom: 0; }
+.bos-inspection-calendar td:last-child { border-right: 0; }
+.bos-inspection-calendar td.is-outside-month { background: #fafcfd; }
+.bos-inspection-calendar td.is-today { background: #f2faf9; }
+.bos-calendar-day { display: inline-grid; place-items: center; width: 25px; height: 25px; margin: 0 0 5px; border-radius: 50%; color: #48616f; font-size: 11px; font-weight: 650; }
+.is-outside-month .bos-calendar-day { color: #aab7be; }
+.is-today .bos-calendar-day { color: #fff; background: #087e83; }
+.bos-calendar-event { display: grid; gap: 2px; margin: 2px 0 5px; padding: 6px 7px; border: 1px solid #cbe4f1; border-left: 3px solid #4b9ac2; border-radius: 6px; color: #17577c !important; background: #f3faff; line-height: 1.3; text-decoration: none; }
+.bos-calendar-event:hover { border-color: #7bb4cf; background: #e8f5fc; }
+.bos-calendar-event time { font-size: 10px; font-weight: 750; }
+.bos-calendar-event strong, .bos-calendar-event span { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.bos-calendar-event strong { font-weight: 650; }
+.bos-calendar-event span { color: #5c7180; }
+.bos-calendar-event small { width: fit-content; margin-top: 2px; padding: 1px 5px; border-radius: 999px; color: inherit; background: rgba(255,255,255,.8); font-size: 9px; font-weight: 650; }
+.bos-calendar-event.status-requested { border-color: #f2e2a9; border-left-color: #c29524; color: #7b5607 !important; background: #fffaf0; }
+.bos-calendar-event.status-scheduled { border-color: #cbe4f1; border-left-color: #4b9ac2; color: #17577c !important; background: #f3faff; }
+.bos-calendar-event.status-confirmed { border-color: #c4e7d5; border-left-color: #32906a; color: #087148 !important; background: #f0faf5; }
+.bos-calendar-event.status-completed { border-color: #dce4e9; border-left-color: #8396a2; color: #4e6170 !important; background: #f6f8f9; }
+.bos-calendar-event.status-no_show { border-color: #f2d7bc; border-left-color: #cf8340; color: #8a4b13 !important; background: #fff7f0; }
+.bos-calendar-event.status-cancelled { border-color: #f0d2d7; border-left-color: #c36b76; color: #874046 !important; background: #fff6f7; }
+
+@media (max-width: 1100px) {
+    .bos-filter-grid { grid-template-columns: repeat(3, minmax(145px, 1fr)); }
+}
+
+@media (max-width: 782px) {
+    .bos-inspection-hero { align-items: flex-start; padding: 22px; }
+    .bos-inspection-metrics { gap: 9px; }
+    .bos-metric { align-items: flex-start; flex-direction: column-reverse; gap: 5px; min-height: 76px; padding: 12px; }
+    .bos-metric strong { font-size: 22px; }
+    .bos-inspection-card { padding: 17px; }
+    .bos-inspection-key-facts { grid-template-columns: 1fr 1fr; }
+    .bos-calendar-header { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 560px) {
+    .bos-inspection-hero { flex-direction: column; gap: 16px; margin-top: 12px; }
+    .bos-inspection-intro { font-size: 13px; }
+    .bos-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bos-inspection-metrics { grid-template-columns: 1fr; }
+    .bos-metric { align-items: center; flex-direction: row; min-height: auto; }
+    .bos-inspection-card-top { flex-direction: column; }
+    .bos-inspection-badges { justify-content: flex-start; }
+    .bos-inspection-key-facts { grid-template-columns: 1fr; }
+    .bos-inspection-card-actions { align-items: flex-start; flex-direction: column; }
+    .bos-inspection-delete-form { margin-left: 0; }
+    .bos-inspection-edit .sk-inspection-form p { align-items: stretch; flex-direction: column; }
+    .bos-inspection-edit .sk-inspection-form label { flex-basis: auto; }
+    .bos-calendar-header { padding: 16px; }
+    .bos-calendar-nav { width: 100%; }
+    .bos-calendar-nav .button { flex: 1 1 auto; justify-content: center; }
+    .bos-inspection-view-switch .bos-calendar-export { width: 100%; justify-content: center; margin-left: 0; }
+}
