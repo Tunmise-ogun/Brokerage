@@ -1,5 +1,10 @@
 # SKELSTEM Brokerage OS
 
+## Version 0.25.0 — phone-friendly catalogue and share previews
+
+- On phones the catalogue shows Search, Purpose and Area with a "More filters" button; type, price, bedrooms, currency and rent period open on demand. Previously the filter form was about 880px tall on a phone and pushed the first listing more than two screens down. Desktop is unchanged, any active advanced filter opens the panel, and without JavaScript every filter stays visible.
+- Single properties print Open Graph tags (title, price and location, link and the featured photo), so links shared on WhatsApp, Facebook and LinkedIn show a preview. Skipped automatically when Yoast, Rank Math, AIOSEO or SEOPress is active; control with the `skelstem_property_share_tags` filter.
+
 ## Version 0.24.1 — clearer licence states
 
 - The Licensing screen no longer shows "active" after the signed offline grace has ended. It shows the expiry time and that public listings and enquiries are off.

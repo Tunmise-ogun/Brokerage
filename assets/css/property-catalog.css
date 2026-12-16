@@ -153,3 +153,17 @@
     background: rgba(127, 127, 127, 0.08);
     line-height: 1.55;
 }
+
+/* "More filters" toggle: phones only. Desktop always shows every filter. */
+:root body .bos-property-filters .bos-filters-toggle { display: none; }
+@media (max-width: 720px) {
+    /* High specificity on purpose: themes (e.g. Ruxem's refresh layer) restyle every filter button. */
+    :root body .bos-property-filters[data-bos-filters-collapsible] button.bos-filters-toggle {
+        display: inline-flex; justify-content: center; min-height: 40px; padding: 9px 16px;
+        border: 1px solid #cbd9df; border-radius: 7px; background: #fff;
+        color: var(--bos-ink, #12303a) !important; /* some themes force white button text */
+        font-weight: 600; cursor: pointer; box-shadow: none;
+    }
+    :root body .bos-property-filters[data-bos-filters-collapsible] button.bos-filters-toggle:hover { background: #f2f6f7; color: var(--bos-ink, #12303a) !important; }
+    .bos-property-filters[data-bos-filters-collapsible]:not(.is-expanded) .bos-filter-advanced { display: none; }
+}

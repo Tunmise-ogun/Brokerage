@@ -5,6 +5,44 @@ namespace SKELSTEM\Leads;
 class Property_Catalog {
     const POST_TYPE = 'skelstem_property';
 
+    /**
+     * Open Graph tags for a single property, so a link shared on WhatsApp,
+     * Facebook or LinkedIn shows the photo, title and price. Skipped when an
+     * SEO plugin already prints them; sites can also turn it off with the
+     * skelstem_property_share_tags filter.
+     */
+    public static function share_preview_tags() {
+        if ( ! is_singular( self::POST_TYPE ) ) return;
+        $seo_active = defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' );
+        if ( ! apply_filters( 'skelstem_property_share_tags', ! $seo_active ) ) return;
+        $id    = get_queried_object_id();
+        $price = self::price_label( $id );
+        $place = self::location( $id );
+        $desc  = trim( implode( ' · ', array_filter( [ $price, $place ] ) ) );
+        $excerpt = wp_strip_all_tags( get_the_excerpt( $id ) );
+        if ( $excerpt ) $desc = $desc ? $desc . ' — ' . $excerpt : $excerpt;
+        $desc  = wp_html_excerpt( $desc, 200, '…' );
+        $tags  = [
+            'og:type'      => 'website',
+            'og:site_name' => get_bloginfo( 'name' ),
+            'og:title'     => get_the_title( $id ),
+            'og:description' => $desc,
+            'og:url'       => get_permalink( $id ),
+        ];
+        $image = has_post_thumbnail( $id ) ? wp_get_attachment_image_src( get_post_thumbnail_id( $id ), 'large' ) : false;
+        if ( $image ) {
+            $tags['og:image']        = $image[0];
+            $tags['og:image:width']  = (string) $image[1];
+            $tags['og:image:height'] = (string) $image[2];
+        }
+        echo "\n<!-- SKELSTEM Brokerage OS share preview -->\n";
+        foreach ( $tags as $property => $content ) {
+            if ( '' === (string) $content ) continue;
+            echo '<meta property="' . esc_attr( $property ) . '" content="' . esc_attr( $content ) . '">' . "\n";
+        }
+        echo '<meta name="twitter:card" content="' . ( $image ? 'summary_large_image' : 'summary' ) . '">' . "\n";
+    }
+
     public function register() {
         self::register_post_type();
         self::register_meta();
@@ -25,6 +63,7 @@ class Property_Catalog {
         add_filter( 'rest_pre_dispatch', [ self::class, 'protect_rest_single_property' ], 10, 3 );
         add_filter( 'template_include', [ self::class, 'template_include' ], 100 );
         add_action( 'wp_enqueue_scripts', [ self::class, 'enqueue_assets' ] );
+        add_action( 'wp_head', [ self::class, 'share_preview_tags' ], 5 );
     }
 
     public static function register_post_type() {
@@ -312,16 +351,18 @@ class Property_Catalog {
         ?>
         <div class="bos-property-catalog">
             <?php if ( ! $featured_only ) : ?>
-            <form class="bos-property-filters" method="get">
+            <?php wp_enqueue_script( 'bos-property-filters', SKELSTEM_PLUGIN_URL . 'assets/js/property-filters.js', [], SKELSTEM_VERSION, true ); ?>
+            <form class="bos-property-filters" method="get" data-bos-filters<?php echo ( $filters['type'] || $filters['currency'] || $filters['price_period'] || $filters['min_price'] || $filters['max_price'] || (int) $filters['bedrooms'] > 0 ) ? ' data-bos-filters-active' : ''; ?>>
                 <label>Search <input type="search" name="bos_property_search" value="<?php echo esc_attr( $filters['search'] ); ?>" placeholder="Name or description"></label>
                 <label>Purpose <select name="bos_property_purpose"><option value="">Any</option><?php foreach ( self::purposes() as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['purpose'], $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
-                <label>Type <select name="bos_property_type"><option value="">Any</option><?php foreach ( self::types() as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['type'], $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
-                <label>Currency <select name="bos_property_currency"><option value="">Any</option><?php foreach ( self::currencies() as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['currency'], $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
-                <label>Rent period <select name="bos_property_price_period"><option value="">Any</option><?php foreach ( [ 'week' => 'Weekly', 'month' => 'Monthly', 'year' => 'Yearly' ] as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['price_period'], $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
+                <label class="bos-filter-advanced">Type <select name="bos_property_type"><option value="">Any</option><?php foreach ( self::types() as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['type'], $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
+                <label class="bos-filter-advanced">Currency <select name="bos_property_currency"><option value="">Any</option><?php foreach ( self::currencies() as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['currency'], $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
+                <label class="bos-filter-advanced">Rent period <select name="bos_property_price_period"><option value="">Any</option><?php foreach ( [ 'week' => 'Weekly', 'month' => 'Monthly', 'year' => 'Yearly' ] as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['price_period'], $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
                 <label>Area / city <input type="search" name="bos_property_city" value="<?php echo esc_attr( $filters['city'] ); ?>"></label>
-                <label>Min price <input type="number" min="0" name="bos_property_min_price" value="<?php echo esc_attr( $filters['min_price'] ); ?>"></label>
-                <label>Max price <input type="number" min="0" name="bos_property_max_price" value="<?php echo esc_attr( $filters['max_price'] ); ?>"></label>
-                <label>Bedrooms <select name="bos_property_bedrooms"><option value="0">Any</option><?php for ( $i = 1; $i <= 10; $i++ ) : ?><option value="<?php echo $i; ?>" <?php selected( $filters['bedrooms'], $i ); ?>><?php echo $i; ?>+</option><?php endfor; ?></select></label>
+                <label class="bos-filter-advanced">Min price <input type="number" min="0" name="bos_property_min_price" value="<?php echo esc_attr( $filters['min_price'] ); ?>"></label>
+                <label class="bos-filter-advanced">Max price <input type="number" min="0" name="bos_property_max_price" value="<?php echo esc_attr( $filters['max_price'] ); ?>"></label>
+                <label class="bos-filter-advanced">Bedrooms <select name="bos_property_bedrooms"><option value="0">Any</option><?php for ( $i = 1; $i <= 10; $i++ ) : ?><option value="<?php echo $i; ?>" <?php selected( $filters['bedrooms'], $i ); ?>><?php echo $i; ?>+</option><?php endfor; ?></select></label>
+                <button type="button" class="bos-filters-toggle" data-bos-filters-toggle aria-expanded="false" hidden><?php esc_html_e( 'More filters', 'skelstem' ); ?></button>
                 <input type="hidden" name="bos_property_page" value="1"><button type="submit">Find properties</button>
             </form>
             <?php endif; ?>
