@@ -1,5 +1,10 @@
 # SKELSTEM Brokerage OS
 
+## Version 0.26.3 — safer offer acceptance, lead labels
+
+- When the latest move on an offer is a counter-offer (sent or received), "Accept latest counter amount" is now ticked by default, so the deal opens at the counter price and terms. Previously it was unticked and an accepted counter could open the deal at the original offer amount. Untick it to accept the original offer instead.
+- The Leads screen says "Add lead", "Search leads" and "No leads found" instead of WordPress's generic "Post" wording.
+
 ## Version 0.26.2 — readable lead sources
 
 - Lead sources show as readable labels ("WhatsApp (website)", "Website form", "Walk-in", "Meta lead ads") in the leads list, lead page, dashboard, daily digest and alert emails. Stored values are unchanged, so reports and filters keep working.
