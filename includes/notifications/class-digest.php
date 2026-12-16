@@ -145,7 +145,7 @@ class Digest {
             }
             $html .= '<tr>'
                 . '<td style="padding:6px 0;border-bottom:1px solid #f0f0f1"><a href="' . esc_url( Lead_View_Page::url( $p->ID ) ) . '" style="color:#2271b1;font-weight:600">' . esc_html( $p->post_title ) . '</a></td>'
-                . '<td style="padding:6px 8px;border-bottom:1px solid #f0f0f1;color:#50575e">' . esc_html( get_post_meta( $p->ID, 'skelstem_lead_source', true ) ) . '</td>'
+                . '<td style="padding:6px 8px;border-bottom:1px solid #f0f0f1;color:#50575e">' . esc_html( \SKELSTEM\Leads\Leads_Service::source_label( get_post_meta( $p->ID, 'skelstem_lead_source', true ) ) ) . '</td>'
                 . '<td style="padding:6px 8px;border-bottom:1px solid #f0f0f1">' . $own . '</td>'
                 . '<td style="padding:6px 0;border-bottom:1px solid #f0f0f1;text-align:right;white-space:nowrap">' . $when . '</td>'
                 . '</tr>';

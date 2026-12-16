@@ -185,7 +185,7 @@ class Lead_View_Page {
                     <div><span>Email</span><?php echo $m['email'] ? '<a href="mailto:' . esc_attr( $m['email'] ) . '">' . esc_html( $m['email'] ) . '</a>' : '—'; ?></div>
                     <div><span>Property interest</span><?php if ( $linked_property && $linked_property->post_type === Property_Catalog::POST_TYPE ) : ?><?php if ( Property_Catalog::is_public( $linked_property->ID ) ) : ?><a href="<?php echo esc_url( get_permalink( $linked_property->ID ) ); ?>"><?php endif; ?><?php echo esc_html( $linked_property->post_title ); ?><?php if ( ! Property_Catalog::is_public( $linked_property->ID ) ) : ?> (not publicly listed)<?php else : ?></a><?php endif; ?><?php else : ?>—<?php endif; ?></div>
                     <div><span>Owner</span><?php echo esc_html( $this->user_name( $m['owner'] ) ); ?></div>
-                    <div><span>Source</span><?php echo esc_html( $m['source'] ?: '—' ); ?></div>
+                    <div><span>Source</span><?php echo esc_html( Leads_Service::source_label( $m['source'] ) ); ?></div>
                     <?php if ( ! empty( $m['campaign_name'] ) ) : ?><div><span>Campaign</span><?php echo esc_html( $m['campaign_name'] ); ?></div><?php endif; ?>
                     <?php if ( ! empty( $m['campaign_id'] ) ) : ?><div><span>Campaign reference</span><?php echo esc_html( $m['campaign_id'] ); ?></div><?php endif; ?>
                     <?php if ( ! empty( $m['ad_id'] ) ) : ?><div><span>Ad reference</span><?php echo esc_html( $m['ad_id'] ); ?></div><?php endif; ?>

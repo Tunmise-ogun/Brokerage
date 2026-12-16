@@ -21,6 +21,24 @@ class Leads_Service {
         ];
     }
 
+    /** Human-readable label for a stored lead source key (e.g. website_whatsapp → "WhatsApp (website)"). */
+    public static function source_label( $source ) {
+        $source = (string) $source;
+        $labels = [
+            'website'          => 'Website form',
+            'website_whatsapp' => 'WhatsApp (website)',
+            'whatsapp'         => 'WhatsApp provider',
+            'meta_lead_ads'    => 'Meta lead ads',
+            'property_portal'  => 'Property portal',
+            'external'         => 'External source',
+            'walk_in'          => 'Walk-in',
+            'phone'            => 'Phone call',
+            'referral'         => 'Referral',
+        ];
+        if ( isset( $labels[ $source ] ) ) return $labels[ $source ];
+        return $source === '' ? '—' : ucfirst( str_replace( [ '_', '-' ], ' ', $source ) );
+    }
+
     public static function lost_reasons() {
         return [
             'budget'        => 'Budget mismatch',
@@ -132,12 +150,12 @@ class Leads_Service {
             $assignee = get_userdata( (int) $payload['skelstem_lead_owner'] );
             $assignee_name = $assignee ? $assignee->display_name : '#' . (int) $payload['skelstem_lead_owner'];
             Audit::log( $post_id, 'lead.auto_assigned', [ 'owner_id' => (int) $payload['skelstem_lead_owner'] ] );
-            $assignment_source = $payload['skelstem_lead_source'] === 'website' ? 'Website enquiry' : $payload['skelstem_lead_source'] . ' lead';
+            $assignment_source = $payload['skelstem_lead_source'] === 'website' ? 'Website enquiry' : self::source_label( $payload['skelstem_lead_source'] ) . ' lead';
             Activities::log( $post_id, 'system', $assignment_source . ' automatically assigned to ' . $assignee_name, '', 0 );
         }
 
         Audit::log( $post_id, 'lead.created', [ 'source' => $payload['skelstem_lead_source'] ] );
-        Activities::log( $post_id, 'system', 'Lead created via ' . $payload['skelstem_lead_source'], '', 0 );
+        Activities::log( $post_id, 'system', 'Lead created via ' . self::source_label( $payload['skelstem_lead_source'] ), '', 0 );
         do_action( 'skelstem_lead_created', $post_id );
 
         return $post_id;

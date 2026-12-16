@@ -124,7 +124,7 @@ class Dashboard_Page {
             echo '<td><a href="' . esc_url( Lead_View_Page::url( $p->ID ) ) . '"><strong>' . esc_html( $p->post_title ) . '</strong></a></td>';
             echo '<td>' . esc_html( $stages[ $status ] ?? $status ) . '</td>';
             echo '<td>' . ( $owner ? esc_html( get_userdata( $owner )->display_name ?? '' ) : '<span class="sk-overdue">Unassigned</span>' ) . '</td>';
-            echo '<td>' . esc_html( get_post_meta( $p->ID, 'skelstem_lead_source', true ) ) . '</td>';
+            echo '<td>' . esc_html( \SKELSTEM\Leads\Leads_Service::source_label( get_post_meta( $p->ID, 'skelstem_lead_source', true ) ) ) . '</td>';
             echo '<td>' . $wait . '</td>';
             echo '<td><a class="button button-small" href="' . esc_url( Lead_View_Page::url( $p->ID ) ) . '">Open</a></td>';
             echo '</tr>';

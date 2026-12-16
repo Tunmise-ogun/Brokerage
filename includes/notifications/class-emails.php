@@ -45,7 +45,7 @@ class Emails {
             'Phone'   => $m['phone'] ? '<a href="tel:' . esc_attr( $m['phone'] ) . '">' . esc_html( $m['phone'] ) . '</a>' : '—',
             'Email'   => $m['email'] ? esc_html( $m['email'] ) : '—',
             'Property' => $property_value,
-            'Source'  => esc_html( $m['source'] ?: '—' ),
+            'Source'  => esc_html( \SKELSTEM\Leads\Leads_Service::source_label( $m['source'] ) ),
             'Stage'   => esc_html( $stages[ $m['status'] ] ?? ( $m['status'] ?: 'New' ) ),
             'Message' => $m['message'] ? nl2br( esc_html( wp_trim_words( $m['message'], 60 ) ) ) : '—',
         ];

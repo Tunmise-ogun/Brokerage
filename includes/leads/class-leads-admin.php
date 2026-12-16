@@ -86,7 +86,7 @@ add_action( 'admin_init', [ $this, 'redirect_lead_editor_for_non_admins' ] );
                 echo '<span class="skelstem-pill skelstem-pill--' . esc_attr( $s ) . '">' . esc_html( ucfirst( $s ?: 'new' ) ) . '</span>';
                 break;
             case 'source':
-                echo esc_html( get_post_meta( $post_id, 'skelstem_lead_source', true ) );
+                echo esc_html( Leads_Service::source_label( get_post_meta( $post_id, 'skelstem_lead_source', true ) ) );
                 break;
             case 'owner':
                 $owner = (int) get_post_meta( $post_id, 'skelstem_lead_owner', true );

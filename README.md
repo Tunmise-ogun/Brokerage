@@ -1,5 +1,9 @@
 # SKELSTEM Brokerage OS
 
+## Version 0.26.2 — readable lead sources
+
+- Lead sources show as readable labels ("WhatsApp (website)", "Website form", "Walk-in", "Meta lead ads") in the leads list, lead page, dashboard, daily digest and alert emails. Stored values are unchanged, so reports and filters keep working.
+
 ## Version 0.26.1 — WhatsApp enquiries, phone action bar, soft licence lapse
 
 **WhatsApp enquiries become leads.** Set the agency number under Settings → WhatsApp enquiries. WhatsApp buttons (on property pages, in the phone action bar, or anywhere with `[bos_whatsapp_button]`) open a short form asking for name and phone. Submitting creates a lead with source `website_whatsapp`, linked to the property and routed by the website sales rotation. WhatsApp then opens with a message naming the property, its link, the visitor's name and the enquiry reference, so the agent can match the chat to the lead. Visitors can choose "Skip and open WhatsApp". Every tap is counted on the property (Properties list → WhatsApp taps). If saving the lead fails, WhatsApp still opens. No WhatsApp Business API or paid provider is needed. Reports group these leads under "WhatsApp".
