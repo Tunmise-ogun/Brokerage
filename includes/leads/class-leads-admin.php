@@ -83,7 +83,7 @@ add_action( 'admin_init', [ $this, 'redirect_lead_editor_for_non_admins' ] );
                 break;
             case 'status':
                 $s = get_post_meta( $post_id, 'skelstem_lead_status', true );
-                echo '<span class="skelstem-pill skelstem-pill--' . esc_attr( $s ) . '">' . esc_html( ucfirst( $s ?: 'new' ) ) . '</span>';
+                echo '<span class="skelstem-pill skelstem-pill--' . esc_attr( $s ) . '">' . esc_html( Leads_Service::stages()[ $s ?: 'new' ] ?? ucfirst( str_replace( '_', ' ', (string) $s ) ) ) . '</span>';
                 break;
             case 'source':
                 echo esc_html( Leads_Service::source_label( get_post_meta( $post_id, 'skelstem_lead_source', true ) ) );

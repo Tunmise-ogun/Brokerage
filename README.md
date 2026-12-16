@@ -1,5 +1,10 @@
 # SKELSTEM Brokerage OS
 
+## Version 0.26.4 — calmer qualification autosave, stage labels
+
+- Qualification autosave no longer fires, and flashes "Max budget must be at least the min budget", while an agent is still typing a budget. Leaving the field still saves and reports a real error.
+- The Leads list shows stage names ("Inspection scheduled") instead of stored keys.
+
 ## Version 0.26.3 — safer offer acceptance, lead labels
 
 - When the latest move on an offer is a counter-offer (sent or received), "Accept latest counter amount" is now ticked by default, so the deal opens at the counter price and terms. Previously it was unticked and an accepted counter could open the deal at the original offer amount. Untick it to accept the original offer instead.

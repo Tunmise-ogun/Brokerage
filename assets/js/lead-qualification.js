@@ -52,7 +52,20 @@
   }
   function isDirty() { return Object.keys(changed()).length > 0; }
 
-  function schedule() { clearTimeout(timer); setStatus('Unsaved changes', 'sk-save--dirty'); timer = setTimeout(function () { save(); }, 1200); }
+  // While an agent is still typing a budget, a half-typed maximum is often below
+  // the minimum. Don't autosave (and flash an error) until the pair is valid or
+  // the field loses focus; blur still saves and reports a real mistake.
+  function budgetPairPending() {
+    var a = document.activeElement;
+    if (!a || !isMoney(a.dataset && a.dataset.skField)) return false;
+    var lo = norm('budget_min', inputs.budget_min && inputs.budget_min.value);
+    var hi = norm('budget_max', inputs.budget_max && inputs.budget_max.value);
+    return lo !== '' && hi !== '' && Number(hi) < Number(lo);
+  }
+  function schedule() {
+    clearTimeout(timer); setStatus('Unsaved changes', 'sk-save--dirty');
+    timer = setTimeout(function () { if (budgetPairPending()) return; save(); }, 1200);
+  }
 
   Object.keys(inputs).forEach(function (f) {
     var el = inputs[f];

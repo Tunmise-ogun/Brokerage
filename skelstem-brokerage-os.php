@@ -3,7 +3,7 @@
  * Plugin Name:       SKELSTEM Brokerage OS
  * Plugin URI:        https://skelstem.com/brokerage-os
  * Description:       Lead operations, property inventory, inspections, offers, and deal tracking for real estate brokerages.
- * Version:           0.26.3
+ * Version:           0.26.4
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            SKELSTEM Technology
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'SKELSTEM_VERSION', '0.26.3' );
+define( 'SKELSTEM_VERSION', '0.26.4' );
 define( 'SKELSTEM_PLUGIN_FILE', __FILE__ );
 define( 'SKELSTEM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SKELSTEM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
