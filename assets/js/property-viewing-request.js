@@ -12,4 +12,14 @@
         message.value = link.getAttribute('data-viewing-message') || '';
         message.dispatchEvent(new Event('input', { bubbles: true }));
     });
+
+    // Hide the phone action bar while the enquiry form itself is on screen,
+    // so it never covers the fields or the Send button.
+    var bar = document.querySelector('[data-bos-mobile-actions]');
+    var form = document.getElementById('property-enquiry');
+    if (bar && form && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+            bar.classList.toggle('is-hidden', entries[0].isIntersecting);
+        }, { threshold: 0.15 }).observe(form);
+    }
 }());

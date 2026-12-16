@@ -167,3 +167,47 @@
     :root body .bos-property-filters[data-bos-filters-collapsible] button.bos-filters-toggle:hover { background: #f2f6f7; color: var(--bos-ink, #12303a) !important; }
     .bos-property-filters[data-bos-filters-collapsible]:not(.is-expanded) .bos-filter-advanced { display: none; }
 }
+
+/* ---------- WhatsApp capture ---------- */
+.bos-whatsapp-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 10px 18px; border-radius: 8px;
+    background: #1f8f4e; color: #fff !important; font-weight: 650; text-decoration: none; line-height: 1.2;
+}
+.bos-whatsapp-button:hover, .bos-whatsapp-button:focus-visible { background: #18763f; color: #fff !important; }
+.bos-whatsapp-button svg { width: 20px; height: 20px; flex: none; }
+
+.bos-whatsapp-dialog { width: min(420px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 14px; box-shadow: 0 24px 60px rgba(10, 30, 40, .28); }
+.bos-whatsapp-dialog::backdrop { background: rgba(10, 25, 35, .55); }
+.bos-whatsapp-form { display: grid; gap: 12px; padding: 22px; }
+.bos-whatsapp-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.bos-whatsapp-dialog-head h2 { margin: 0; font-size: 1.25rem; line-height: 1.3; }
+:root body .bos-whatsapp-close { min-height: 0; padding: 0 6px; border: 0; background: none; color: #4f6674 !important; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.bos-whatsapp-property { margin: 0; font-weight: 650; }
+.bos-whatsapp-property:empty { display: none; }
+.bos-whatsapp-intro, .bos-whatsapp-privacy { margin: 0; color: #4f6674; font-size: .9rem; line-height: 1.5; }
+.bos-whatsapp-privacy { font-size: .8rem; }
+.bos-whatsapp-form label { display: grid; gap: 6px; color: #4f6674; font-size: .85rem; font-weight: 600; }
+.bos-whatsapp-form input[type="text"], .bos-whatsapp-form input[type="tel"] { min-height: 44px; padding: 10px 12px; border: 1px solid #cbd9df; border-radius: 8px; font-size: 1rem; }
+:root body .bos-whatsapp-continue { min-height: 46px; border: 0; border-radius: 8px; background: #1f8f4e; color: #fff !important; font-weight: 650; font-size: 1rem; cursor: pointer; }
+:root body .bos-whatsapp-continue:hover { background: #18763f; }
+.bos-whatsapp-skip { justify-self: center; color: #4f6674; font-size: .9rem; }
+.bos-whatsapp-status { margin: 0; min-height: 1.2em; color: #12303a; font-size: .9rem; }
+
+/* ---------- Phone action bar on property pages ---------- */
+.bos-mobile-actions { display: none; }
+@media (max-width: 720px) {
+    .bos-mobile-actions {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 9990;
+        display: flex; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, .97); box-shadow: 0 -6px 20px rgba(10, 30, 40, .12);
+        transition: transform .2s ease;
+    }
+    .bos-mobile-actions.is-hidden { transform: translateY(110%); }
+    .bos-mobile-actions > * { flex: 1 1 0; min-width: 0; }
+    .bos-mobile-action-primary {
+        display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 14px;
+        border-radius: 8px; background: var(--bos-teal, #0a7377); color: #fff !important; font-weight: 650; text-decoration: none;
+    }
+    body.bos-has-mobile-actions { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}

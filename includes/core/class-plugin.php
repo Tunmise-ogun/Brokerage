@@ -73,6 +73,7 @@ public function init() {
     \SKELSTEM\Core\Capabilities::maybe_upgrade();
 
     ( new \SKELSTEM\Leads\Property_Catalog() )->register();
+    ( new \SKELSTEM\Leads\WhatsApp_Capture() )->register();
     ( new \SKELSTEM\Leads\Leads_CPT() )->register();
     ( new \SKELSTEM\Leads\Activities() )->register();
     ( new \SKELSTEM\Leads\Inspections() )->register();

@@ -68,6 +68,15 @@ class Leads_REST {
         return $response;
     }
 
+    /** Shared check for public form tokens (lead forms, WhatsApp capture, tap counter). */
+    public static function verify_token( $ts, $sig ) {
+        $ts  = (int) $ts;
+        $sig = (string) $sig;
+        if ( ! $ts || ! $sig ) return false;
+        if ( abs( time() - $ts ) > 30 * MINUTE_IN_SECONDS ) return false;
+        return hash_equals( hash_hmac( 'sha256', (string) $ts, self::form_secret() ), $sig );
+    }
+
     private function verify_form_signature( $request ) {
         $ts  = (int) $request->get_param( 'sk_ts' );
         $sig = (string) $request->get_param( 'sk_sig' );
@@ -194,6 +203,17 @@ class Leads_REST {
         // This endpoint is public. Never accept a caller-supplied owner or
         // source; routing and attribution must be controlled by the server.
         $data['source'] = 'website';
+        if ( 'whatsapp' === $request->get_param( 'channel' ) ) {
+            // Quick-details step before WhatsApp opens: phone is what lets the
+            // agent match the chat to this lead, so it is required here.
+            if ( trim( (string) ( $data['phone'] ?? '' ) ) === '' ) {
+                $this->release_submission( $claim );
+                return new \WP_Error( 'skelstem_phone_required', 'Enter your phone number to continue.', [ 'status' => 400 ] );
+            }
+            $data['source']         = \SKELSTEM\Leads\WhatsApp_Capture::SOURCE;
+            $data['route_to_sales'] = true;
+            $data['message']        = 'Started a WhatsApp chat from the website.';
+        }
 
         $result = Leads_Service::create( $data );
         if ( is_wp_error( $result ) ) {

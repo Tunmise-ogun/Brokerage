@@ -8,6 +8,7 @@ class Rest_Registry {
                 \SKELSTEM\Leads\Leads_REST::class,
                 \SKELSTEM\Leads\Properties_REST::class,
                 \SKELSTEM\Integrations\External_Lead_Webhooks::class,
+                \SKELSTEM\Leads\WhatsApp_Capture::class,
             ];
             foreach ( $modules as $module ) {
                 if ( method_exists( $module, 'register_routes' ) ) {

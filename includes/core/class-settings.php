@@ -35,6 +35,10 @@ class Settings {
         $eligible_assignees = \SKELSTEM\Leads\Leads_Service::eligible_website_assignees();
         $requested_assignees = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $input['website_lead_assignees'] ?? [] ) ) ) ) );
         $out['website_lead_assignees'] = array_values( array_intersect( $eligible_assignees, $requested_assignees ) );
+        $out['whatsapp_number']      = \SKELSTEM\Leads\WhatsApp_Capture::normalise_number( $input['whatsapp_number'] ?? '' );
+        $out['whatsapp_ask_details'] = empty( $input['whatsapp_ask_details'] ) ? 0 : 1;
+        $out['mobile_action_bar']    = empty( $input['mobile_action_bar'] ) ? 0 : 1;
+        $out['whatsapp_upgrade_links'] = empty( $input['whatsapp_upgrade_links'] ) ? 0 : 1;
         if ( isset( $input['sla_first_response'] ) ) {
             $out['sla_first_response'] = max( 1, (int) $input['sla_first_response'] );
         }
@@ -101,6 +105,29 @@ class Settings {
                 <?php else : ?>
                     <p class="description">No eligible Sales users are available yet. Add a user with the Sales role and lead-view access to enable routing.</p>
                 <?php endif; ?>
+
+                <?php $wa = \SKELSTEM\Leads\WhatsApp_Capture::settings(); ?>
+                <h2>WhatsApp enquiries</h2>
+                <p>Visitors who tap WhatsApp are asked for their name and number first, so the chat becomes a lead linked to the property and routed like a website enquiry. They can skip that step; the tap is still counted on the property.</p>
+                <table class="form-table">
+                    <tr>
+                        <th><label for="whatsapp_number">Agency WhatsApp number</label></th>
+                        <td><input type="tel" class="regular-text" id="whatsapp_number" name="skelstem_settings[whatsapp_number]" value="<?php echo esc_attr( $wa['number'] ? '+' . $wa['number'] : '' ); ?>" placeholder="+234 704 045 7875">
+                            <p class="description">International format. Leave empty to turn WhatsApp buttons off. Use <code>[bos_whatsapp_button]</code> to place a button anywhere; on a property page it names that property.</p></td>
+                    </tr>
+                    <tr>
+                        <th>Capture details</th>
+                        <td><label><input type="checkbox" name="skelstem_settings[whatsapp_ask_details]" value="1" <?php checked( $wa['ask'] ); ?>> Ask for name and phone before opening WhatsApp (recommended)</label></td>
+                    </tr>
+                    <tr>
+                        <th>Existing WhatsApp links</th>
+                        <td><label><input type="checkbox" name="skelstem_settings[whatsapp_upgrade_links]" value="1" <?php checked( $wa['upgrade'] ); ?>> Capture taps on WhatsApp links already on the site (page-builder buttons, footer) that use this number</label></td>
+                    </tr>
+                    <tr>
+                        <th>Phone action bar</th>
+                        <td><label><input type="checkbox" name="skelstem_settings[mobile_action_bar]" value="1" <?php checked( $wa['action_bar'] ); ?>> Show WhatsApp and Request a viewing at the bottom of property pages on phones</label></td>
+                    </tr>
+                </table>
 
                 <h2>Daily management digest</h2>
                 <table class="form-table">

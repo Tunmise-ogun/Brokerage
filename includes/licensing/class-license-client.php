@@ -31,7 +31,10 @@ class License_Client {
         if ( isset( $_GET['page'] ) && 'bos-licensing' === $_GET['page'] ) return;
         $link = '<a href="' . esc_url( admin_url( 'admin.php?page=bos-licensing' ) ) . '">' . esc_html__( 'Open Licensing', 'skelstem' ) . '</a>';
         if ( ! self::licensed_for_operations() ) {
-            echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Brokerage OS licence is not active.', 'skelstem' ) . '</strong> ' . esc_html__( 'Public property listings and enquiry forms are switched off and new workflow changes are blocked. Existing records can still be viewed and exported.', 'skelstem' ) . ' ' . $link . '</p></div>';
+            $impact = self::lapse_blocks_public_site()
+                ? __( 'Public property listings and enquiry forms are switched off and new workflow changes are blocked. Existing records can still be viewed and exported.', 'skelstem' )
+                : __( 'Your website and enquiry forms keep working and new enquiries are still saved, but your team cannot update leads, inspections, offers, deals or properties until it is renewed. Existing records can be viewed and exported.', 'skelstem' );
+            echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Brokerage OS licence is not active.', 'skelstem' ) . '</strong> ' . esc_html( $impact ) . ' ' . $link . '</p></div>';
             return;
         }
         $state  = get_option( self::OPTION, [] );
@@ -43,7 +46,7 @@ class License_Client {
         // sites never see this whatever grace length the licence server issues.
         if ( $grace && $next && time() - $next > DAY_IN_SECONDS ) {
             /* translators: %d: number of days */
-            $msg = sprintf( _n( 'Brokerage OS could not refresh its licence recently and will stop public listings and enquiries in %d day unless it reconnects.', 'Brokerage OS could not refresh its licence recently and will stop public listings and enquiries in %d days unless it reconnects.', max( 0, $days ), 'skelstem' ), max( 0, $days ) );
+            $msg = sprintf( _n( 'Brokerage OS could not refresh its licence recently. In %d day, team changes will pause unless it reconnects.', 'Brokerage OS could not refresh its licence recently. In %d days, team changes will pause unless it reconnects.', max( 0, $days ), 'skelstem' ), max( 0, $days ) );
             echo '<div class="notice notice-warning"><p>' . esc_html( $msg ) . ' ' . esc_html__( 'Check that scheduled tasks (cron) run and that the server can make outbound HTTPS requests, then use Check licence now.', 'skelstem' ) . ' ' . $link . '</p></div>';
         }
     }
@@ -51,6 +54,27 @@ class License_Client {
     /** This commercial build enforces licensing. The older pilot ZIP remains unchanged. */
     public static function enforcement_enabled() {
         return true;
+    }
+
+    /**
+     * Whether a lapsed licence also switches off the public catalogue and
+     * enquiry capture. Default false: the agency's buyers keep seeing listings
+     * and their enquiries keep arriving, so a lapse never looks like a broken
+     * website. Only staff workflow changes are paused. SKELSTEM can opt a site
+     * back into the stricter behaviour with this filter.
+     */
+    public static function lapse_blocks_public_site() {
+        return (bool) apply_filters( 'skelstem_license_lapse_blocks_public', false );
+    }
+
+    /** Public, unauthenticated lead-intake routes that stay open during a lapse. */
+    private static function is_public_intake_route( $route, $method ) {
+        $ns = '/' . SKELSTEM_REST_NS;
+        if ( 'GET' === $method && $route === $ns . '/form-token' ) return true;
+        if ( 'POST' !== $method ) return false;
+        if ( $route === $ns . '/leads' && ! is_user_logged_in() ) return true;
+        if ( $route === $ns . '/whatsapp-tap' ) return true;
+        return 0 === strpos( $route, $ns . '/integrations/leads/' );
     }
 
     private static function signed_claims( $token ) {
@@ -92,6 +116,13 @@ class License_Client {
         $is_property_route = 0 === strpos( $route, '/wp/v2/skelstem_property' ) || ( $is_bos && false !== strpos( $route, '/properties' ) );
         if ( ! $is_bos && ! $is_property_route ) return $result;
         if ( self::licensed_for_operations() ) return $result;
+        if ( ! self::lapse_blocks_public_site() ) {
+            // Soft lapse: public catalogue reads and enquiry intake continue;
+            // every other Brokerage OS write (staff workflow) is paused.
+            if ( self::is_public_intake_route( $route, $method ) ) return $result;
+            if ( in_array( $method, [ 'GET', 'HEAD', 'OPTIONS' ], true ) ) return $result;
+            return new \WP_Error( 'bos_license_required', 'This Brokerage OS licence needs renewal. Existing records can be viewed and exported; changes are paused until the licence is renewed.', [ 'status' => 403 ] );
+        }
         $is_property_write = $is_property_route && ! in_array( $method, [ 'GET', 'HEAD', 'OPTIONS' ], true );
         $is_public_property_read = $is_property_route
             && in_array( $method, [ 'GET', 'HEAD' ], true )
@@ -105,7 +136,7 @@ class License_Client {
     /** Keep shortcode content in place, but stop it rendering licensed catalogue/enquiry features. */
     public static function gate_public_shortcodes( $output, $tag, $attr, $match ) {
         $is_bos_shortcode = 0 === strpos( (string) $tag, 'bos_property_' ) || 'bos_featured_properties' === $tag || 'skelstem_lead_form' === $tag;
-        if ( ! $is_bos_shortcode || ! self::enforcement_enabled() || self::licensed_for_operations() ) return $output;
+        if ( ! $is_bos_shortcode || ! self::enforcement_enabled() || ! self::lapse_blocks_public_site() || self::licensed_for_operations() ) return $output;
         if ( $is_bos_shortcode ) {
             // Visitors cannot act on "contact the site administrator"; give them a next step.
             $message = apply_filters( 'skelstem_license_required_message', __( 'Our online listings are being updated. Please call or message us and we will help you find a property directly.', 'skelstem' ) );
@@ -116,7 +147,7 @@ class License_Client {
 
     /** Leave existing WordPress admin data accessible while hiding public property queries. */
     public static function hide_public_property_queries( $query ) {
-        if ( ! self::enforcement_enabled() || is_admin() || self::licensed_for_operations() ) return;
+        if ( ! self::enforcement_enabled() || is_admin() || ! self::lapse_blocks_public_site() || self::licensed_for_operations() ) return;
         $post_type = $query->get( 'post_type' );
         $requests_properties = 'skelstem_property' === $post_type || ( is_array( $post_type ) && in_array( 'skelstem_property', $post_type, true ) );
         $requests_property_page = $query->is_main_query() && ( $query->is_post_type_archive( 'skelstem_property' ) || $query->is_singular( 'skelstem_property' ) );
@@ -332,7 +363,7 @@ class License_Client {
         $notice = isset( $_GET['license_notice'] ) ? sanitize_text_field( wp_unslash( $_GET['license_notice'] ) ) : '';
         $enforced = self::enforcement_enabled();
         $authorized = self::licensed_for_operations();
-        echo '<div class="wrap"><h1>SKELSTEM Licensing</h1><p><strong>' . ( $enforced ? 'Licence enforcement is enabled.' : 'Observe-only mode is enabled.' ) . '</strong> ' . ( $enforced ? 'An active signed licence is required for new brokerage operations and public property catalogue/enquiry features. Authorized staff can still view and export existing records. A temporary service outage is covered by the signed offline grace period.' : 'Licence status is recorded but does not restrict features.' ) . '</p>';
+        echo '<div class="wrap"><h1>SKELSTEM Licensing</h1><p><strong>' . ( $enforced ? 'Licence enforcement is enabled.' : 'Observe-only mode is enabled.' ) . '</strong> ' . ( $enforced ? ( self::lapse_blocks_public_site() ? 'An active signed licence is required for new brokerage operations and public property catalogue/enquiry features.' : 'An active signed licence is required for team changes to leads, inspections, offers, deals and properties. If it lapses, the public website and enquiry capture keep working.' ) . ' Authorized staff can still view and export existing records. A temporary service outage is covered by the signed offline grace period.' : 'Licence status is recorded but does not restrict features.' ) . '</p>';
         if ( $notice ) {
             $notice_text = 'activation_required' === $notice ? 'Activate this site to unlock licensed Brokerage OS features.' : $notice;
             echo '<div class="notice notice-info"><p>' . esc_html( $notice_text ) . '</p></div>';
@@ -343,8 +374,8 @@ class License_Client {
         if ( ! $authorized && 'active' === ( $state['status'] ?? '' ) ) {
             // Stored as active, but the signed grace has run out: say so plainly.
             $status_label = $grace_until
-                ? sprintf( 'expired (offline grace ended %s) — public listings and enquiries are switched off. Use Check status now.', wp_date( 'Y-m-d H:i', $grace_until ) )
-                : 'not verified — public listings and enquiries are switched off. Use Check status now.';
+                ? sprintf( 'expired (offline grace ended %s) — ' . ( self::lapse_blocks_public_site() ? 'public listings and enquiries are switched off.' : 'website and enquiries still work; team changes are paused.' ) . ' Use Check status now.', wp_date( 'Y-m-d H:i', $grace_until ) )
+                : 'not verified — team changes are paused. Use Check status now.';
         }
         echo '<p>Current local status: <strong>' . esc_html( $status_label ) . '</strong>' . ( ! empty( $state['license_ref'] ) ? ' · Licence: ' . esc_html( $state['license_ref'] ) : '' ) . ( ! empty( $state['last_check'] ) ? ' · Last verified: ' . esc_html( wp_date( 'Y-m-d H:i:s', (int) $state['last_check'] ) ) : '' ) . '</p>';
         if ( $authorized && ! empty( $state['entitlements'] ) ) echo '<p>Licensed benefits: ' . ( ! empty( $state['entitlements']['updates'] ) ? 'updates included' : 'updates not included' ) . ' · ' . ( ! empty( $state['entitlements']['support'] ) ? 'support included' : 'support not included' ) . '</p>';

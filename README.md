@@ -1,5 +1,17 @@
 # SKELSTEM Brokerage OS
 
+## Version 0.26.1 — WhatsApp enquiries, phone action bar, soft licence lapse
+
+**WhatsApp enquiries become leads.** Set the agency number under Settings → WhatsApp enquiries. WhatsApp buttons (on property pages, in the phone action bar, or anywhere with `[bos_whatsapp_button]`) open a short form asking for name and phone. Submitting creates a lead with source `website_whatsapp`, linked to the property and routed by the website sales rotation. WhatsApp then opens with a message naming the property, its link, the visitor's name and the enquiry reference, so the agent can match the chat to the lead. Visitors can choose "Skip and open WhatsApp". Every tap is counted on the property (Properties list → WhatsApp taps). If saving the lead fails, WhatsApp still opens. No WhatsApp Business API or paid provider is needed. Reports group these leads under "WhatsApp".
+
+**Existing WhatsApp links are captured too.** Links already on the site that point to the agency's number (for example hard-coded `wa.me` buttons in Elementor HTML widgets or the footer) are upgraded in place: same look, but taps open the quick-details step and are counted. Share links (`wa.me/?text=`) and other numbers are left alone. Turn off under Settings → WhatsApp enquiries → Existing WhatsApp links.
+
+**Phone action bar.** On phones, property pages show a bar fixed to the bottom with WhatsApp and Request a viewing. It hides while the enquiry form is on screen and can be turned off in Settings.
+
+**Soft licence lapse (behaviour change).** When the licence is not active, the public catalogue, property pages, enquiry forms, WhatsApp capture and external lead webhooks keep working, and new enquiries are saved. Staff changes to leads, inspections, offers, deals and properties are paused; viewing and export remain available. The previous behaviour, which hid listings and forms, can be restored per site with `add_filter( 'skelstem_license_lapse_blocks_public', '__return_true' );`. Licence notices and the Licensing screen describe whichever mode applies.
+
+**Upgrade note.** If the site already has a separate WhatsApp button (for example a WPCode snippet or theme feature), turn it off to avoid two buttons. Hard-coded `wa.me` links to the agency number are captured automatically; `[bos_whatsapp_button]` is available for new placements.
+
 ## Version 0.25.0 — phone-friendly catalogue and share previews
 
 - On phones the catalogue shows Search, Purpose and Area with a "More filters" button; type, price, bedrooms, currency and rent period open on demand. Previously the filter form was about 880px tall on a phone and pushed the first listing more than two screens down. Desktop is unchanged, any active advanced filter opens the panel, and without JavaScript every filter stays visible.

@@ -364,6 +364,7 @@ class Reports_Page {
 
         $groups = [
             'Website' => [ 'website', 'web', 'website form', 'online form' ],
+            'WhatsApp' => [ 'website whatsapp', 'whatsapp' ],
             'Referral' => [ 'referral', 'referred', 'agent referral' ],
             'Social media' => [ 'social', 'social media', 'facebook', 'facebook ads', 'instagram', 'instagram ads', 'tiktok', 'linkedin', 'twitter', 'x' ],
             'Property portal' => [ 'portal', 'property portal', 'jiji', 'propertypro', 'property pro', 'nigeria property centre', 'property centre', 'propertycentre', 'propertyfinder' ],

@@ -770,7 +770,7 @@ class Property_Catalog {
         return $specs ? '<div class="bos-property-specs">' . implode( '', $specs ) . '</div>' : '';
     }
 
-    private static function enqueue_public_style() {
+    public static function enqueue_public_style() {
         wp_enqueue_style( 'bos-property-catalog', SKELSTEM_PLUGIN_URL . 'assets/css/property-catalog.css', [], SKELSTEM_VERSION );
     }
 
