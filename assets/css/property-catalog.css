@@ -144,3 +144,12 @@
 @media (prefers-reduced-motion: reduce) {
     .bos-property-gallery-item img, .bos-property-gallery-zoom { transition: none; }
 }
+
+/* Shown in place of catalogue/enquiry shortcodes when the licence is not active. */
+.bos-license-required {
+    padding: 1rem 1.25rem;
+    border-left: 4px solid currentColor;
+    border-radius: 8px;
+    background: rgba(127, 127, 127, 0.08);
+    line-height: 1.55;
+}

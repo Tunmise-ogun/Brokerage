@@ -1,5 +1,12 @@
 # SKELSTEM Brokerage OS
 
+## Version 0.24.1 — clearer licence states
+
+- The Licensing screen no longer shows "active" after the signed offline grace has ended. It shows the expiry time and that public listings and enquiries are off.
+- Visitors on a site whose licence has lapsed see a message they can act on ("please call or message us") instead of "contact the site administrator". Override with the `skelstem_license_required_message` filter.
+- The lapsed-licence message is styled to match the catalogue.
+- Licensing-service errors such as `unauthorized` or `seat_limit` are explained in plain sentences with the next step, instead of the bare code.
+
 ## Version 0.24.0 — release packaging and production hardening
 
 - Restores the expected plugin layout: stylesheets in `assets/css/` and scripts in `assets/js/`. Packages built from the previous repository layout loaded no plugin CSS or front-end JavaScript.

@@ -107,7 +107,9 @@ class License_Client {
         $is_bos_shortcode = 0 === strpos( (string) $tag, 'bos_property_' ) || 'bos_featured_properties' === $tag || 'skelstem_lead_form' === $tag;
         if ( ! $is_bos_shortcode || ! self::enforcement_enabled() || self::licensed_for_operations() ) return $output;
         if ( $is_bos_shortcode ) {
-            return '<div class="bos-license-required" role="status">Property listings and enquiries are temporarily unavailable. Please contact the site administrator.</div>';
+            // Visitors cannot act on "contact the site administrator"; give them a next step.
+            $message = apply_filters( 'skelstem_license_required_message', __( 'Our online listings are being updated. Please call or message us and we will help you find a property directly.', 'skelstem' ) );
+            return '<div class="bos-license-required" role="status">' . esc_html( $message ) . '</div>';
         }
         return $output;
     }
@@ -139,6 +141,21 @@ class License_Client {
 
     public function menu() {
         add_submenu_page( 'skelstem-dashboard', 'Licensing', 'Licensing', 'bos_manage_settings', 'bos-licensing', [ $this, 'render' ] );
+    }
+
+    /** Turn a licensing-service error code into a sentence an agency admin can act on. */
+    private static function service_error_message( $code, $status ) {
+        $messages = [
+            'unauthorized'     => 'The licensing service no longer recognises this site\'s activation. It may have been deactivated or reissued. Enter a current activation key from SKELSTEM and choose Activate this site.',
+            'invalid_key'      => 'That activation key was not accepted. Check it with SKELSTEM and try again.',
+            'seat_limit'       => 'This licence is already active on its allowed number of sites. Deactivate an old site or ask SKELSTEM to transfer the licence.',
+            'license_expired'  => 'This licence has expired. Contact SKELSTEM to renew it.',
+            'revoked'          => 'This licence has been revoked. Contact SKELSTEM.',
+            'rate_limited'     => 'Too many licence requests in a short time. Wait a few minutes and try again.',
+        ];
+        if ( isset( $messages[ $code ] ) ) return $messages[ $code ];
+        if ( '' === $code ) return 'The licensing service response could not be verified (HTTP ' . (int) $status . '). Check the endpoint and that this server can make outbound HTTPS requests.';
+        return 'The licensing service refused this request (' . $code . '). Contact SKELSTEM with this code.';
     }
 
     private function redirect( $notice ) {
@@ -185,7 +202,7 @@ class License_Client {
         if ( is_wp_error( $response ) ) return new \WP_Error( 'license_offline', $response->get_error_message() );
         $status = wp_remote_retrieve_response_code( $response );
         $data = json_decode( wp_remote_retrieve_body( $response ), true );
-        if ( $status < 200 || $status >= 300 || ! is_array( $data ) ) return new \WP_Error( 'license_rejected', isset( $data['error'] ) ? sanitize_key( $data['error'] ) : 'Service response could not be verified.' );
+        if ( $status < 200 || $status >= 300 || ! is_array( $data ) ) return new \WP_Error( 'license_rejected', self::service_error_message( isset( $data['error'] ) ? sanitize_key( $data['error'] ) : '', $status ) );
         return $data;
     }
 
@@ -321,7 +338,15 @@ class License_Client {
             echo '<div class="notice notice-info"><p>' . esc_html( $notice_text ) . '</p></div>';
         }
         echo '<h2>What activation sends</h2><p>Product code, this site URL, a generated installation ID, environment, plugin version and the activation key you enter. No leads, contacts, properties, offers, inspections or deals are sent.</p>';
-        echo '<p>Current local status: <strong>' . esc_html( $authorized ? 'active' : ( $state['status'] ?? 'not connected' ) ) . '</strong>' . ( ! empty( $state['license_ref'] ) ? ' · Licence: ' . esc_html( $state['license_ref'] ) : '' ) . ( ! empty( $state['last_check'] ) ? ' · Last verified: ' . esc_html( wp_date( 'Y-m-d H:i:s', (int) $state['last_check'] ) ) : '' ) . '</p>';
+        $status_label = $authorized ? 'active' : ( $state['status'] ?? 'not connected' );
+        $grace_until  = (int) ( self::signed_claims( $state['signed_status'] ?? '' )['grace_until'] ?? 0 );
+        if ( ! $authorized && 'active' === ( $state['status'] ?? '' ) ) {
+            // Stored as active, but the signed grace has run out: say so plainly.
+            $status_label = $grace_until
+                ? sprintf( 'expired (offline grace ended %s) — public listings and enquiries are switched off. Use Check status now.', wp_date( 'Y-m-d H:i', $grace_until ) )
+                : 'not verified — public listings and enquiries are switched off. Use Check status now.';
+        }
+        echo '<p>Current local status: <strong>' . esc_html( $status_label ) . '</strong>' . ( ! empty( $state['license_ref'] ) ? ' · Licence: ' . esc_html( $state['license_ref'] ) : '' ) . ( ! empty( $state['last_check'] ) ? ' · Last verified: ' . esc_html( wp_date( 'Y-m-d H:i:s', (int) $state['last_check'] ) ) : '' ) . '</p>';
         if ( $authorized && ! empty( $state['entitlements'] ) ) echo '<p>Licensed benefits: ' . ( ! empty( $state['entitlements']['updates'] ) ? 'updates included' : 'updates not included' ) . ' · ' . ( ! empty( $state['entitlements']['support'] ) ? 'support included' : 'support not included' ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="skelstem_license_activate">';
         wp_nonce_field( 'skelstem_license_action' );
