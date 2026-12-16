@@ -1,0 +1,9 @@
+dist/
+*.zip
+.DS_Store
+*.log
+# Never commit secrets: licensing operator tokens, signing keys, env files.
+.dev.vars
+*.jwk
+*operator-token*
+.env*

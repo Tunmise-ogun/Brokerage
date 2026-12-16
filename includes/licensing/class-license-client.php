@@ -17,6 +17,35 @@ class License_Client {
         add_filter( 'rest_pre_dispatch', [ self::class, 'gate_rest_requests' ], 5, 3 );
         add_filter( 'pre_do_shortcode_tag', [ self::class, 'gate_public_shortcodes' ], 10, 4 );
         add_action( 'pre_get_posts', [ self::class, 'hide_public_property_queries' ], 1 );
+        add_action( 'admin_notices', [ self::class, 'admin_notice' ] );
+    }
+
+    /**
+     * Warn licence managers before the signed offline grace runs out, and say
+     * plainly when public listings and enquiries are switched off. Without this
+     * a stalled WP-Cron or blocked outbound request lets a client's catalogue
+     * disappear with no warning in the dashboard.
+     */
+    public static function admin_notice() {
+        if ( ! self::enforcement_enabled() || ! current_user_can( 'bos_manage_settings' ) ) return;
+        if ( isset( $_GET['page'] ) && 'bos-licensing' === $_GET['page'] ) return;
+        $link = '<a href="' . esc_url( admin_url( 'admin.php?page=bos-licensing' ) ) . '">' . esc_html__( 'Open Licensing', 'skelstem' ) . '</a>';
+        if ( ! self::licensed_for_operations() ) {
+            echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Brokerage OS licence is not active.', 'skelstem' ) . '</strong> ' . esc_html__( 'Public property listings and enquiry forms are switched off and new workflow changes are blocked. Existing records can still be viewed and exported.', 'skelstem' ) . ' ' . $link . '</p></div>';
+            return;
+        }
+        $state  = get_option( self::OPTION, [] );
+        $claims = self::signed_claims( is_array( $state ) ? ( $state['signed_status'] ?? '' ) : '' );
+        $grace  = (int) ( $claims['grace_until'] ?? 0 );
+        $next   = (int) ( $claims['next_check'] ?? 0 );
+        $days   = (int) floor( ( $grace - time() ) / DAY_IN_SECONDS );
+        // Only warn when the scheduled refresh is overdue by a day, so healthy
+        // sites never see this whatever grace length the licence server issues.
+        if ( $grace && $next && time() - $next > DAY_IN_SECONDS ) {
+            /* translators: %d: number of days */
+            $msg = sprintf( _n( 'Brokerage OS could not refresh its licence recently and will stop public listings and enquiries in %d day unless it reconnects.', 'Brokerage OS could not refresh its licence recently and will stop public listings and enquiries in %d days unless it reconnects.', max( 0, $days ), 'skelstem' ), max( 0, $days ) );
+            echo '<div class="notice notice-warning"><p>' . esc_html( $msg ) . ' ' . esc_html__( 'Check that scheduled tasks (cron) run and that the server can make outbound HTTPS requests, then use Check licence now.', 'skelstem' ) . ' ' . $link . '</p></div>';
+        }
     }
 
     /** This commercial build enforces licensing. The older pilot ZIP remains unchanged. */

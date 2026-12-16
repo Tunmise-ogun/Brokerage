@@ -1,5 +1,15 @@
 # SKELSTEM Brokerage OS
 
+## Version 0.24.0 — release packaging and production hardening
+
+- Restores the expected plugin layout: stylesheets in `assets/css/` and scripts in `assets/js/`. Packages built from the previous repository layout loaded no plugin CSS or front-end JavaScript.
+- Adds `bin/build-zip.sh`, which checks the version header, confirms every enqueued asset exists, lints PHP, and writes `dist/skelstem-brokerage-os-<version>.zip`.
+- Public enquiry forms now work on cached pages. A no-store `GET /wp-json/bos/v1/form-token` route issues a fresh signed token; the form script refreshes a stale token before sending and retries once after an expired-token response.
+- Fixes a visitor's second enquiry from the same page being silently treated as a duplicate.
+- Role and capability reconciliation now runs once per role-definition change instead of on every request, including front-end page views. ZIP upgrades still reconcile automatically.
+- Licence managers see a dashboard warning when the licence heartbeat is overdue, and a clear error when public listings and enquiries are switched off.
+- Plugin header: `Requires at least`, `Domain Path`, licence statement and `Update URI: false` (prevents WordPress.org from offering an unrelated plugin with the same slug as an update).
+
 ## Version 0.23.0 — source-scoped external lead intake
 
 - Adds Dashboard → Lead integrations for Meta Lead Ads, WhatsApp providers, property portals, and other approved sources.

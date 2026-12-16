@@ -1,18 +1,23 @@
 <?php
 /**
- * Plugin Name: SKELSTEM Brokerage OS
- * Description: Lead operations, property inventory, inspections, offers, and deal tracking for real estate brokerages.
- * Version: 0.23.0
- * Requires PHP: 7.4
- * Author: SKELSTEM
- * Text Domain: skelstem
+ * Plugin Name:       SKELSTEM Brokerage OS
+ * Plugin URI:        https://skelstem.com/brokerage-os
+ * Description:       Lead operations, property inventory, inspections, offers, and deal tracking for real estate brokerages.
+ * Version:           0.24.0
+ * Requires at least: 6.2
+ * Requires PHP:      7.4
+ * Author:            SKELSTEM Technology
+ * License:           Proprietary - use requires an active SKELSTEM licence agreement.
+ * Text Domain:       skelstem
+ * Domain Path:       /languages
+ * Update URI:        false
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'SKELSTEM_VERSION', '0.23.0' );
+define( 'SKELSTEM_VERSION', '0.24.0' );
 define( 'SKELSTEM_PLUGIN_FILE', __FILE__ );
 define( 'SKELSTEM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SKELSTEM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -32,13 +37,6 @@ add_action( 'plugins_loaded', function () {
     \SKELSTEM\Core\Plugin::instance()->boot();
 } );
 
-add_action('init', function () {
-    if ( is_admin() && current_user_can('manage_options') ) {
-        $role = get_role('administrator');
-        if ( $role ) {
-            foreach ( \SKELSTEM\Core\Capabilities::all() as $cap ) {
-                $role->add_cap( $cap );
-            }
-        }
-    }
-}, 1);
+// Administrators receive every Brokerage OS capability through the
+// Capabilities::grant_admin_caps() user_has_cap filter, so no per-request
+// role write is needed here.

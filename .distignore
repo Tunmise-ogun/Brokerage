@@ -1,0 +1,12 @@
+.git
+.github
+.gitignore
+.distignore
+.DS_Store
+bin
+dist
+tests
+node_modules
+*.log
+.dev.vars
+*.zip

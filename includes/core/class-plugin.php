@@ -24,7 +24,9 @@ class Plugin {
             true
         );
         wp_localize_script( 'skelstem-public-lead-form', 'SkelstemLeadForm', [
-            'endpoint' => rest_url( SKELSTEM_REST_NS . '/leads' ),
+            'endpoint'      => rest_url( SKELSTEM_REST_NS . '/leads' ),
+            'tokenEndpoint' => rest_url( SKELSTEM_REST_NS . '/form-token' ),
+            'tokenMaxAge'   => 20 * MINUTE_IN_SECONDS,
         ] );
     }
 
@@ -67,9 +69,8 @@ public function init() {
         dirname( plugin_basename( SKELSTEM_PLUGIN_FILE ) ) . '/languages'
     );
 
-    // Ensure roles + caps exist even after code changes (dev-safe).
-    \SKELSTEM\Core\Capabilities::seed_roles();
-    \SKELSTEM\Core\Capabilities::register_caps();
+    // Reconcile roles + caps once per definition change (also covers ZIP upgrades).
+    \SKELSTEM\Core\Capabilities::maybe_upgrade();
 
     ( new \SKELSTEM\Leads\Property_Catalog() )->register();
     ( new \SKELSTEM\Leads\Leads_CPT() )->register();

@@ -75,9 +75,30 @@ class Capabilities {
         }
     }
 
+    /**
+     * Reconcile roles only when their definition changes (new plugin version or
+     * edited role map). Previously this ran on every request, which rewrote the
+     * roles option on front-end page views. A hash keeps it update-safe: a ZIP
+     * upgrade that does not fire the activation hook still reconciles once.
+     */
+    public static function maybe_upgrade() {
+        $signature = md5( wp_json_encode( [ self::role_definitions(), self::all() ] ) );
+        if ( get_option( 'skelstem_caps_signature' ) === $signature ) return;
+        self::register_caps();
+        self::seed_roles();
+        update_option( 'skelstem_caps_signature', $signature, true );
+    }
+
     public static function seed_roles() {
+        foreach ( self::role_definitions() as $slug => $caps ) {
+            self::reconcile_role( $slug, $caps );
+        }
+    }
+
+    /** Default Brokerage OS role map. */
+    public static function role_definitions() {
         $property_caps = self::property_caps();
-        $bos_roles = [
+        return [
             'skelstem_manager'   => array_merge( [
                 'bos_view_dashboard',
                 'bos_view_reports',
@@ -125,8 +146,9 @@ class Capabilities {
                 'bos_delete_inspections',
             ],
         ];
+    }
 
-        foreach ( $bos_roles as $slug => $caps ) {
+    private static function reconcile_role( $slug, $caps ) {
             $caps_with_read = array_values( array_unique( array_merge( [ 'read' ], $caps ) ) );
             if ( in_array( $slug, [ 'skelstem_manager', 'skelstem_marketing' ], true ) ) $caps_with_read[] = 'upload_files';
             if ( null === get_role( $slug ) ) {
@@ -138,7 +160,7 @@ class Capabilities {
             // stale privileged caps after role changes (for example, an old export
             // or offer-delete permission) from existing user accounts.
             $role = get_role( $slug );
-            if ( ! $role ) continue;
+            if ( ! $role ) return;
             $expected = array_fill_keys( $caps_with_read, true );
             foreach ( self::all() as $known_cap ) {
                 if ( empty( $expected[ $known_cap ] ) && ! empty( $role->capabilities[ $known_cap ] ) ) {
@@ -148,6 +170,5 @@ class Capabilities {
             foreach ( $caps_with_read as $cap ) {
                 $role->add_cap( $cap );
             }
-        }
     }
 }

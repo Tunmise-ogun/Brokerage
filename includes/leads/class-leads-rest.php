@@ -21,6 +21,15 @@ class Leads_REST {
             ],
         ] );
 
+        // Fresh form token for pages served from a page cache (WP Rocket,
+        // LiteSpeed, Cloudflare, host caches). A cached page keeps its original
+        // timestamp, which would otherwise fail verification after 30 minutes.
+        register_rest_route( SKELSTEM_REST_NS, '/form-token', [
+            'methods'             => 'GET',
+            'callback'            => [ $this, 'form_token' ],
+            'permission_callback' => '__return_true',
+        ] );
+
         register_rest_route( SKELSTEM_REST_NS, '/leads/(?P<id>\d+)', [
             [
                 'methods'             => 'GET',
@@ -45,6 +54,18 @@ class Leads_REST {
 
     public static function form_secret() {
         return wp_salt( 'auth' ) . '|skelstem_form_v1';
+    }
+
+    public static function issue_form_token() {
+        $ts = time();
+        return [ 'sk_ts' => $ts, 'sk_sig' => hash_hmac( 'sha256', (string) $ts, self::form_secret() ) ];
+    }
+
+    public function form_token() {
+        $response = rest_ensure_response( self::issue_form_token() );
+        $response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+        $response->header( 'CDN-Cache-Control', 'no-store' );
+        return $response;
     }
 
     private function verify_form_signature( $request ) {
