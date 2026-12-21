@@ -188,7 +188,7 @@ function cmd_sign( $key_file, $zip, $args ) {
     $manifest = [
         'product' => PRODUCT, 'slug' => SLUG, 'version' => $version,
         'package' => $base . $name, 'sha256' => hash_file( 'sha256', $zip ), 'size' => filesize( $zip ),
-        'requires' => '6.2', 'requires_php' => '7.4', 'tested' => $args['tested'] ?? '6.9',
+        'requires' => '6.2', 'requires_php' => '7.4', 'tested' => $args['tested'] ?? '7.2',
         'released' => gmdate( 'Y-m-d' ), 'changelog' => $changelog,
     ];
     list( $key_id, $secret ) = unlock( $key_file );

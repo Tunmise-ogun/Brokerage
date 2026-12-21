@@ -83,6 +83,7 @@ class Updater {
         $record = [ 'checked' => time() ];
         if ( is_wp_error( $result ) ) {
             $record['error'] = $result->get_error_code();
+            $record['message'] = substr( (string) $result->get_error_message(), 0, 200 );
             set_site_transient( self::CACHE, $record, self::TTL_FAIL );
         } else {
             $record['manifest'] = $result;
@@ -229,7 +230,7 @@ class Updater {
                 ? 'Update available: <strong>' . esc_html( $latest ) . '</strong> — <a href="' . esc_url( self_admin_url( 'update-core.php' ) ) . '">install from Dashboard → Updates</a>'
                 : 'You have the latest release';
         } elseif ( ! empty( $check['error'] ) ) {
-            $parts[] = 'Last update check failed (' . esc_html( $check['error'] ) . '); WordPress retries automatically';
+            $parts[] = 'Last update check failed (' . esc_html( $check['error'] ) . ( ! empty( $check['message'] ) ? ': ' . esc_html( $check['message'] ) : '' ) . '); WordPress retries automatically';
         }
         if ( ! empty( $check['checked'] ) ) $parts[] = 'Checked ' . esc_html( wp_date( 'Y-m-d H:i', (int) $check['checked'] ) );
         if ( ! self::entitled() ) $parts[] = 'Updates need an active licence with updates included';
