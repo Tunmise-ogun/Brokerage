@@ -368,6 +368,7 @@ class License_Client {
             $notice_text = 'activation_required' === $notice ? 'Activate this site to unlock licensed Brokerage OS features.' : $notice;
             echo '<div class="notice notice-info"><p>' . esc_html( $notice_text ) . '</p></div>';
         }
+        echo Updater::status_html();
         echo '<h2>What activation sends</h2><p>Product code, this site URL, a generated installation ID, environment, plugin version and the activation key you enter. No leads, contacts, properties, offers, inspections or deals are sent.</p>';
         $status_label = $authorized ? 'active' : ( $state['status'] ?? 'not connected' );
         $grace_until  = (int) ( self::signed_claims( $state['signed_status'] ?? '' )['grace_until'] ?? 0 );

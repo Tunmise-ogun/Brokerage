@@ -34,6 +34,7 @@ class Plugin {
     \SKELSTEM\Core\Capabilities::register_filters();
     // The licensing guard must run for frontend, REST, and admin requests.
     ( new \SKELSTEM\Licensing\License_Client() )->register();
+    ( new \SKELSTEM\Licensing\Updater() )->register();
     add_action( 'after_setup_theme', [ \SKELSTEM\Leads\Property_Catalog::class, 'ensure_thumbnail_support' ], 100 );
     // Register things at the correct WP lifecycle stage.
     add_action( 'init', [ $this, 'init' ], 5 );

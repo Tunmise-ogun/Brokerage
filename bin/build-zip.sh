@@ -26,6 +26,11 @@ if command -v php >/dev/null; then
   done < <(find "$ROOT" -name '*.php' -not -path '*/.git/*' -not -path '*/dist/*' -print0)
 fi
 
+if grep -q "__SKELSTEM_RELEASE_PUBLIC_KEY__" "$ROOT/includes/licensing/class-updater.php" && [ "${DEV_BUILD:-0}" != "1" ]; then
+  echo "Release key placeholder still in class-updater.php. Run bin/release-signing.php init and embed the public key, or set DEV_BUILD=1 for a test build." >&2
+  exit 1
+fi
+
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/$SLUG"
