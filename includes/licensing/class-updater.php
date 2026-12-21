@@ -26,7 +26,7 @@ class Updater {
 
     /** Release public keys by key id. Old ids stay listed until every site has moved past them. */
     const KEYS = [
-        'skelstem-release-1' => '__SKELSTEM_RELEASE_PUBLIC_KEY__',
+        'skelstem-release-1' => 'dtvpF9d8k/GoRCc24Eaa95z/2B1kCAYUZlZe7lBSa7Q=',
     ];
 
     public function register() {
