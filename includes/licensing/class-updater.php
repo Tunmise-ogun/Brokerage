@@ -31,6 +31,9 @@ class Updater {
 
     public function register() {
         add_filter( 'update_plugins_' . self::HOST, [ $this, 'offer' ], 10, 4 );
+        // Core only asks the filter above after its wordpress.org request succeeds, so also
+        // add our release whenever the update list is read.
+        add_filter( 'site_transient_update_plugins', [ $this, 'inject' ] );
         add_filter( 'plugins_api', [ $this, 'details' ], 20, 3 );
         add_filter( 'upgrader_pre_download', [ $this, 'download' ], 10, 4 );
         add_action( 'upgrader_process_complete', [ self::class, 'flush' ], 10, 0 );
@@ -168,6 +171,32 @@ class Updater {
             'banners'      => [],
             'translations' => [],
         ];
+    }
+
+    /**
+     * Put our release into the stored update list when it is read, so a failed or
+     * blocked wordpress.org check never hides a SKELSTEM update. Only in the admin
+     * and cron, and only from the cached feed (at most one fetch an hour on failure).
+     */
+    public function inject( $transient ) {
+        if ( ! is_object( $transient ) ) return $transient;
+        if ( ! is_admin() && ! wp_doing_cron() ) return $transient;
+        $file = self::basename();
+        if ( isset( $transient->response[ $file ] ) ) return $transient;
+        $offer = $this->offer( false, [], $file, [] );
+        if ( ! is_array( $offer ) ) return $transient;
+        $item = (object) $offer;
+        $item->plugin = $file;
+        $item->new_version = $offer['version'];
+        if ( version_compare( $offer['version'], SKELSTEM_VERSION, '>' ) ) {
+            if ( ! isset( $transient->response ) || ! is_array( $transient->response ) ) $transient->response = [];
+            $transient->response[ $file ] = $item;
+            if ( isset( $transient->no_update[ $file ] ) ) unset( $transient->no_update[ $file ] );
+        } elseif ( ! isset( $transient->no_update[ $file ] ) ) {
+            if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) $transient->no_update = [];
+            $transient->no_update[ $file ] = $item;
+        }
+        return $transient;
     }
 
     public function row_message( $plugin_data, $response ) {

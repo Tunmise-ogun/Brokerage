@@ -14,6 +14,20 @@ class Lead_View_Page {
 
     public function add_hidden_page() {
         $this->hook = add_submenu_page( '', __( 'View Lead', 'skelstem' ), __( 'View Lead', 'skelstem' ), 'bos_view_leads', 'skelstem-lead', [ $this, 'render' ] );
+        if ( $this->hook ) add_action( 'load-' . $this->hook, [ $this, 'set_screen_title' ] );
+    }
+
+    /**
+     * Pages registered without a parent menu have no title, which leaves the
+     * browser tab blank and makes admin-header.php call strip_tags( null ).
+     */
+    public function set_screen_title() {
+        global $title;
+        $lead_id = isset( $_GET['lead_id'] ) ? absint( $_GET['lead_id'] ) : 0;
+        $lead    = $lead_id ? get_post( $lead_id ) : null;
+        $name    = ( $lead && Permission::can( 'bos_view_leads', $lead ) ) ? trim( wp_strip_all_tags( get_the_title( $lead ) ) ) : '';
+        /* translators: %s: lead name */
+        $title = $name !== '' ? sprintf( __( 'Lead: %s', 'skelstem' ), $name ) : __( 'View Lead', 'skelstem' );
     }
 
     public static function url( $lead_id ) {
