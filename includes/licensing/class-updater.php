@@ -35,7 +35,9 @@ class Updater {
         add_filter( 'upgrader_pre_download', [ $this, 'download' ], 10, 4 );
         add_action( 'upgrader_process_complete', [ self::class, 'flush' ], 10, 0 );
         add_action( 'in_plugin_update_message-' . self::basename(), [ $this, 'row_message' ], 10, 2 );
-        add_action( 'load-update-core.php', [ self::class, 'maybe_force' ] );
+        // Core runs wp_update_plugins() on this hook at priority 10; clear our cache first,
+        // or "Check again" would wipe the result WordPress has just fetched.
+        add_action( 'load-update-core.php', [ self::class, 'maybe_force' ], 1 );
     }
 
     public static function basename() {
