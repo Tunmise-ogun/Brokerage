@@ -110,6 +110,28 @@ class Property_Catalog {
         return [ 'sale' => 'For sale', 'rent' => 'For rent', 'lease' => 'For lease' ];
     }
 
+    /**
+     * Sale prices and rents are different kinds of number, so a price range only
+     * applies once the visitor says whether they are buying, renting or leasing.
+     * Rents are compared within one period (yearly unless chosen), never across
+     * weekly, monthly and yearly prices. Returns a note for the visitor, or ''.
+     */
+    public static function normalise_price_filters( array &$filters ) {
+        $has_price = ( $filters['min_price'] !== '' && ctype_digit( $filters['min_price'] ) ) || ( $filters['max_price'] !== '' && ctype_digit( $filters['max_price'] ) );
+        $purpose = isset( self::purposes()[ $filters['purpose'] ] ) ? $filters['purpose'] : '';
+        if ( 'sale' === $purpose ) $filters['price_period'] = '';
+        if ( ! $has_price ) return '';
+        if ( '' === $purpose ) {
+            $filters['min_price'] = $filters['max_price'] = '';
+            return __( 'Choose "For sale", "For rent" or "For lease" to filter by price, so sale prices are not mixed with rents.', 'skelstem' );
+        }
+        if ( 'sale' !== $purpose && ! in_array( $filters['price_period'], [ 'week', 'month', 'year' ], true ) ) {
+            $filters['price_period'] = 'year';
+            return __( 'Showing yearly prices. Choose a rent period to compare weekly or monthly prices.', 'skelstem' );
+        }
+        return '';
+    }
+
     public static function types() {
         return [ 'flat' => 'Flat / Apartment', 'duplex' => 'Duplex', 'bungalow' => 'Bungalow', 'terrace' => 'Terrace', 'detached' => 'Detached house', 'land' => 'Land', 'commercial' => 'Commercial', 'other' => 'Other' ];
     }
@@ -330,6 +352,7 @@ class Property_Catalog {
             'max_price' => self::query_text( 'bos_property_max_price' ),
             'bedrooms' => self::query_int( 'bos_property_bedrooms' ),
         ];
+        $price_note = self::normalise_price_filters( $filters );
         if ( isset( self::purposes()[ $filters['purpose'] ] ) ) $meta[] = [ 'key' => 'skelstem_property_purpose', 'value' => $filters['purpose'] ];
         if ( isset( self::types()[ $filters['type'] ] ) ) $meta[] = [ 'key' => 'skelstem_property_property_type', 'value' => $filters['type'] ];
         if ( isset( self::currencies()[ $filters['currency'] ] ) ) $meta[] = [ 'key' => 'skelstem_property_currency', 'value' => $filters['currency'] ];
@@ -352,7 +375,7 @@ class Property_Catalog {
         <div class="bos-property-catalog">
             <?php if ( ! $featured_only ) : ?>
             <?php wp_enqueue_script( 'bos-property-filters', SKELSTEM_PLUGIN_URL . 'assets/js/property-filters.js', [], SKELSTEM_VERSION, true ); ?>
-            <form class="bos-property-filters" method="get" data-bos-filters<?php echo ( $filters['type'] || $filters['currency'] || $filters['price_period'] || $filters['min_price'] || $filters['max_price'] || (int) $filters['bedrooms'] > 0 ) ? ' data-bos-filters-active' : ''; ?>>
+            <form class="bos-property-filters" method="get" data-bos-price-guard data-bos-filters<?php echo ( $filters['type'] || $filters['currency'] || $filters['price_period'] || $filters['min_price'] || $filters['max_price'] || (int) $filters['bedrooms'] > 0 ) ? ' data-bos-filters-active' : ''; ?>>
                 <label>Search <input type="search" name="bos_property_search" value="<?php echo esc_attr( $filters['search'] ); ?>" placeholder="Name or description"></label>
                 <label>Purpose <select name="bos_property_purpose"><option value="">Any</option><?php foreach ( self::purposes() as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['purpose'], $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
                 <label class="bos-filter-advanced">Type <select name="bos_property_type"><option value="">Any</option><?php foreach ( self::types() as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['type'], $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
@@ -364,6 +387,7 @@ class Property_Catalog {
                 <label class="bos-filter-advanced">Bedrooms <select name="bos_property_bedrooms"><option value="0">Any</option><?php for ( $i = 1; $i <= 10; $i++ ) : ?><option value="<?php echo $i; ?>" <?php selected( $filters['bedrooms'], $i ); ?>><?php echo $i; ?>+</option><?php endfor; ?></select></label>
                 <button type="button" class="bos-filters-toggle" data-bos-filters-toggle aria-expanded="false" hidden><?php esc_html_e( 'More filters', 'skelstem' ); ?></button>
                 <input type="hidden" name="bos_property_page" value="1"><button type="submit">Find properties</button>
+                <?php if ( $price_note ) : ?><p class="bos-filter-note" role="status"><?php echo esc_html( $price_note ); ?></p><?php endif; ?>
             </form>
             <?php endif; ?>
             <div class="bos-property-grid">
@@ -413,9 +437,10 @@ class Property_Catalog {
         ];
         $action = get_post_type_archive_link( self::POST_TYPE ) ?: home_url( '/properties/' );
         self::enqueue_public_style();
+        wp_enqueue_script( 'bos-property-filters', SKELSTEM_PLUGIN_URL . 'assets/js/property-filters.js', [], SKELSTEM_VERSION, true );
         ob_start();
         ?>
-        <form class="bos-property-search" method="get" action="<?php echo esc_url( $action ); ?>">
+        <form class="bos-property-search" method="get" data-bos-price-guard action="<?php echo esc_url( $action ); ?>">
             <label><?php esc_html_e( 'Looking to', 'skelstem' ); ?>
                 <select name="bos_property_purpose"><option value=""><?php esc_html_e( 'Buy, rent or lease', 'skelstem' ); ?></option><?php foreach ( self::purposes() as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['purpose'], $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select>
             </label>

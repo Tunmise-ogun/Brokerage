@@ -211,3 +211,7 @@
     }
     body.bos-has-mobile-actions { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
+
+/* Shown when a price range needs a purpose or a rent period (see normalise_price_filters). */
+:root body .bos-property-filters .bos-filter-note { grid-column: 1 / -1; flex-basis: 100%; margin: 4px 0 0; padding: 8px 12px; border-radius: 8px; background: #fff7e6; border: 1px solid #f0d9a8; color: #5b4300 !important; font-size: 14px; line-height: 1.4; }
+:root body .bos-property-filters input:disabled, :root body .bos-property-search input:disabled, :root body .bos-property-search select:disabled, :root body .bos-property-filters select:disabled { opacity: .6; cursor: not-allowed; }

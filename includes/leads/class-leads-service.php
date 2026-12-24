@@ -52,7 +52,7 @@ class Leads_Service {
     }
 
     public static function property_types() {
-        return [ 'flat' => 'Flat / Apartment', 'duplex' => 'Duplex', 'bungalow' => 'Bungalow', 'terrace' => 'Terrace', 'land' => 'Land', 'commercial' => 'Commercial', 'other' => 'Other' ];
+        return [ 'flat' => 'Flat / Apartment', 'duplex' => 'Duplex', 'bungalow' => 'Bungalow', 'terrace' => 'Terrace', 'detached' => 'Detached house', 'land' => 'Land', 'commercial' => 'Commercial', 'other' => 'Other' ];
     }
 
     public static function timelines() {
